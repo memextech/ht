@@ -202,8 +202,11 @@ fn exec(command: String) -> io::Result<()> {
 
     unsafe { env::set_var("TERM", "xterm-256color") };
     unsafe { signal::signal(Signal::SIGPIPE, SigHandler::SigDfl) }?;
-    unistd::execvp(&command[0], &command)?;
-    unsafe { libc::_exit(1) }
+    // execvp only returns on failure.
+    match unistd::execvp(&command[0], &command) {
+        Ok(never) => match never {},
+        Err(e) => Err(e.into()),
+    }
 }
 
 // Windows implementation
